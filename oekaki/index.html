@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#fff8ed">
+<title>おえかきひろば</title>
+<style>
+:root{--ink:#343434;--pink:#ff8eaa;--cream:#fff8ed;--line:#eadfce}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN",sans-serif;color:var(--ink);background:var(--cream)}
+body{padding:12px;overscroll-behavior:none}
+.app{max-width:1000px;margin:auto;display:flex;flex-direction:column;gap:10px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:clamp(22px,4vw,30px);margin:4px 0;font-weight:850;letter-spacing:.04em}
+.small{font-size:12px;color:#887e72}
+.toolbar,.palette,.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:10px;box-shadow:0 2px 0 #f0e6d8}
+button{font:inherit;border:0;border-radius:14px;padding:10px 14px;background:#f4eee5;color:#403b35;font-weight:700;min-height:42px;touch-action:manipulation}
+button:active{transform:scale(.97)}
+button.active{background:#ffe0e8;outline:2px solid var(--pink)}
+.tool{min-width:46px}
+.colors{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.swatch{width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;border:3px solid white;box-shadow:0 0 0 1px #d8d0c5}
+.swatch.active{box-shadow:0 0 0 3px var(--pink)}
+input[type=range]{width:115px;accent-color:#ed7898}
+.canvas-wrap{background:white;border:2px solid var(--line);border-radius:18px;overflow:hidden;touch-action:none}
+canvas{display:block;width:100%;height:min(55vh,560px);min-height:280px;touch-action:none;cursor:crosshair}
+.actions{justify-content:space-between}
+.actions .group{display:flex;gap:7px;flex-wrap:wrap}
+.primary{background:#ffcfdd}
+.danger{background:#ffe9e5}
+#album{display:flex;gap:9px;overflow-x:auto;padding:8px 2px;min-height:94px}
+.thumb{flex:0 0 100px;background:white;border:1px solid var(--line);border-radius:12px;padding:5px;position:relative}
+.thumb img{width:88px;height:64px;object-fit:contain;display:block;background:white}
+.thumb button{position:absolute;right:2px;top:2px;min-height:24px;padding:2px 7px;font-size:12px;background:#fff}
+.empty{color:#9b9185;font-size:13px;padding:14px 4px}
+label{font-size:13px;font-weight:700;display:flex;align-items:center;gap:7px}
+@media(min-width:700px){body{padding:20px}.controls{display:grid;grid-template-columns:1fr auto;gap:10px}.canvas-wrap canvas{height:min(57vh,600px)}}
+</style>
+</head>
+<body>
+<main class="app">
+<header><div><h1>🎨 おえかきひろば</h1><div class="small">すきな色で、じゆうにかいてみよう！</div></div><button id="showAlbum" class="primary">🖼️ さくひん</button></header>
+<section class="panel controls">
+<div class="palette"><div class="colors" id="colors" aria-label="色をえらぶ"></div></div>
+<label>ふとさ <input id="size" type="range" min="2" max="42" value="8"><span id="sizeVal">8</span></label>
+</section>
+<section class="toolbar panel">
+<button class="tool active" id="pen">✏️ ペン</button>
+<button class="tool" id="eraser">🧽 けしゴム</button>
+<button id="undo">↶ もどす</button>
+<button id="redo">↷ やりなおす</button>
+<button class="danger" id="clear">🗑️ ぜんぶけす</button>
+</section>
+<section class="canvas-wrap"><canvas id="paper" aria-label="お絵描きする場所"></canvas></section>
+<section class="actions">
+<div class="group"><button class="primary" id="saveAlbum">💗 アルバムにしまう</button><button id="download">⬇️ がぞうで保存</button></div>
+</section>
+<section class="panel" id="albumPanel"><strong>🖼️ わたしのさくひん</strong><div class="small">この端末の中に保存されるよ</div><div id="album"><div class="empty">まだ作品がないよ。絵をかいて保存してね！</div></div></section>
+</main>
+<script>
+(()=>{
+const canvas=document.getElementById('paper'),ctx=canvas.getContext('2d',{alpha:false});
+const colors=['#222222','#e94b4b','#f28c28','#f5cf35','#54ad63','#3295d1','#7654c7','#e96ca5','#8b5a3c','#ffffff'];
+let color=colors[1],size=8,tool='pen',drawing=false,last=null,undoStack=[],redoStack=[];
+const $=id=>document.getElementById(id);
+function fit(){
+ const rect=canvas.getBoundingClientRect(),dpr=Math.max(1,Math.min(2,window.devicePixelRatio||1));
+ let old=null; if(canvas.width&&canvas.height)old=canvas.toDataURL();
+ canvas.width=Math.round(rect.width*dpr);canvas.height=Math.round(rect.height*dpr);
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#fff';ctx.fillRect(0,0,rect.width,rect.height);
+ if(old){const img=new Image();img.onload=()=>ctx.drawImage(img,0,0,rect.width,rect.height);img.src=old}
+ }
+function snapshot(){undoStack.push(canvas.toDataURL());if(undoStack.length>30)undoStack.shift();redoStack=[]}
+function restore(data){const img=new Image();img.onload=()=>{const r=canvas.getBoundingClientRect();ctx.clearRect(0,0,r.width,r.height);ctx.fillStyle='#fff';ctx.fillRect(0,0,r.width,r.height);ctx.drawImage(img,0,0,r.width,r.height)};img.src=data}
+function pointer(e){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+canvas.addEventListener('pointerdown',e=>{e.preventDefault();canvas.setPointerCapture(e.pointerId);snapshot();drawing=true;last=pointer(e);ctx.beginPath();ctx.arc(last.x,last.y,Math.max(1,(tool==='eraser'?size*1.8:size)/2),0,Math.PI*2);ctx.fillStyle=tool==='eraser'?'#fff':color;ctx.fill()});
+canvas.addEventListener('pointermove',e=>{if(!drawing)return;e.preventDefault();const p=pointer(e);ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=tool==='eraser'?'#fff':color;ctx.lineWidth=tool==='eraser'?size*2.4:size;ctx.stroke();last=p});
+function end(){drawing=false;last=null}
+canvas.addEventListener('pointerup',end);canvas.addEventListener('pointercancel',end);canvas.addEventListener('lostpointercapture',end);
+function renderColors(){const el=$('colors');el.innerHTML='';colors.forEach(c=>{const b=document.createElement('button');b.className='swatch'+(c===color?' active':'');b.style.background=c;b.title=c;b.setAttribute('aria-label','色 '+c);b.onclick=()=>{color=c;tool='pen';$('pen').classList.add('active');$('eraser').classList.remove('active');renderColors()};el.appendChild(b)})}
+function setTool(t){tool=t;$('pen').classList.toggle('active',t==='pen');$('eraser').classList.toggle('active',t==='eraser')}
+$('pen').onclick=()=>setTool('pen');$('eraser').onclick=()=>setTool('eraser');
+$('size').oninput=e=>{$('sizeVal').textContent=e.target.value;size=+e.target.value};
+$('undo').onclick=()=>{if(!undoStack.length)return;redoStack.push(canvas.toDataURL());restore(undoStack.pop())};
+$('redo').onclick=()=>{if(!redoStack.length)return;undoStack.push(canvas.toDataURL());restore(redoStack.pop())};
+$('clear').onclick=()=>{snapshot();const r=canvas.getBoundingClientRect();ctx.fillStyle='#fff';ctx.fillRect(0,0,r.width,r.height)};
+function data(){return canvas.toDataURL('image/png')}
+function download(){const a=document.createElement('a');a.href=data();a.download='わたしのえ.png';document.body.appendChild(a);a.click();a.remove()}
+$('download').onclick=download;
+const KEY='oekaki_hiroba_album_v1';
+function getAlbum(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return []}}
+function showAlbum(){const arr=getAlbum(),el=$('album');el.innerHTML='';if(!arr.length){el.innerHTML='<div class="empty">まだ作品がないよ。絵をかいて保存してね！</div>';return}arr.slice().reverse().forEach((item,revIndex)=>{const index=arr.length-1-revIndex,wrap=document.createElement('div');wrap.className='thumb';const img=document.createElement('img');img.src=item.data;img.alt='保存した作品';img.onclick=()=>restore(item.data);const del=document.createElement('button');del.textContent='×';del.setAttribute('aria-label','作品を削除');del.onclick=()=>{if(confirm('この作品をけす？')){const a=getAlbum();a.splice(index,1);localStorage.setItem(KEY,JSON.stringify(a));showAlbum()}};wrap.append(img,del);el.appendChild(wrap)})}
+$('saveAlbum').onclick=()=>{const a=getAlbum();a.push({data:data(),date:Date.now()});try{localStorage.setItem(KEY,JSON.stringify(a));showAlbum();alert('アルバムにしまったよ！')}catch{alert('保存できなかったよ。作品を少し消してから試してね。')}};
+$('showAlbum').onclick=()=>{$('albumPanel').scrollIntoView({behavior:'smooth',block:'start'})};
+renderColors();fit();showAlbum();
+window.addEventListener('resize',()=>{const current=data();fit();restore(current)});
+})();
+</script>
+</body></html>
