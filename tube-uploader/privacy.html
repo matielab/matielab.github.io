@@ -4,11 +4,12 @@
 <style>body{font-family:system-ui,-apple-system,"Hiragino Sans",sans-serif;max-width:720px;margin:40px auto;padding:0 20px;line-height:1.7;color:#1b2333}h1{font-size:28px}h2{font-size:20px;margin-top:32px}a{color:#2456c8}</style>
 </head><body>
 <h1>Privacy Policy – tube-uploader</h1>
-<p>Last updated: December 14, 2026</p>
+<p>Last updated: December 26, 2026</p>
 <h2>Who uses this tool</h2>
 <p>tube-uploader is a personal tool used only by its developer, who is also the owner of the YouTube channels it uploads to. It is not offered to the public.</p>
 <h2>What data it uses</h2>
-<p>The tool requests only the <code>https://www.googleapis.com/auth/youtube.upload</code> scope. It uses this permission only to upload video files, titles, descriptions, tags and thumbnails that the owner prepared, to the owner's own channels. It does not read, collect or store any other Google user data.</p>
+<p>The tool requests three scopes: <code>https://www.googleapis.com/auth/youtube.upload</code>, <code>https://www.googleapis.com/auth/youtube.readonly</code> and <code>https://www.googleapis.com/auth/yt-analytics.readonly</code>. It uses the upload permission only to upload video files, titles, descriptions, tags and thumbnails that the owner prepared, to the owner's own channels. Videos are uploaded as private and may be scheduled to be published at a time chosen by the owner.</p>
+<p>tube-uploader reads the following data from the owner's own YouTube channels only: video statistics (views, likes, comment counts), YouTube Analytics reports (watch time, average view duration, subscriber changes) and public comments on the owner's videos. This data is stored in the owner's private repository, used only by the owner to improve future videos, refreshed daily, and never shared with third parties. tube-uploader does not post, edit or delete comments. Users can revoke access at <a href="https://myaccount.google.com/permissions">https://myaccount.google.com/permissions</a>. tube-uploader's use of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements.</p>
 <h2>Storage and sharing</h2>
 <ul>
 <li>The OAuth credentials are stored only as encrypted secrets in the owner's private GitHub repository. They are never written to files, logs or chats.</li>
@@ -18,11 +19,11 @@
 <h2>YouTube and Google policies</h2>
 <p>tube-uploader uses YouTube API Services. By using it, the user agrees to be bound by the <a href="https://www.youtube.com/t/terms">YouTube Terms of Service</a>. Google's handling of data is described in the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>.</p>
 <h2>Data retention and deletion</h2>
-<p>tube-uploader keeps no copy of any data received from Google APIs. The only stored item is the OAuth refresh token (an encrypted GitHub Actions secret). To delete it, the owner removes the secret from the repository settings and revokes access as described below; after that the tool can no longer access YouTube. Uploaded videos stay on YouTube and can be deleted in YouTube Studio.</p>
+<p>tube-uploader stores the statistics, Analytics reports and public comments (including commenters' public display names) described above in the owner's private GitHub repository, and the OAuth refresh token as an encrypted GitHub Actions secret. The owner can delete the stored data from the repository at any time. To delete the token, the owner removes the secret from the repository settings and revokes access as described below; after that the tool can no longer access YouTube. Uploaded videos stay on YouTube and can be deleted in YouTube Studio.</p>
 <h2>Revoking access</h2>
 <p>Access can be revoked at any time from <a href="https://myaccount.google.com/permissions">Google Account permissions</a>.</p>
 <h2>Contact</h2>
 <p>Please open an issue at <a href="https://github.com/matielab/matielab.github.io/issues">github.com/matielab/matielab.github.io/issues</a>.</p>
 <h2>日本語（要約）</h2>
-<p>この道具を使うのは持ち主1人だけです。使う権限は「動画のアップロード」だけで、持ち主が用意した動画とその情報を、持ち主のチャンネルに上げるためだけに使います。ほかのデータは読みません。鍵は持ち主の非公開リポジトリの暗号化された設定にだけ置き、データを売ったり人に渡したりしません。</p>
+<p>この道具を使うのは持ち主1人だけです。使う権限は「動画のアップロード」と「数字・コメントを読むこと」です。持ち主が用意した動画を持ち主のチャンネルに上げ（非公開で上げ、公開の時刻を予約することがあります）、持ち主のチャンネルの再生数などの数字と公開コメントを毎日読んで、非公開リポジトリに保存し、今後の動画をよくするためだけに使います。コメントの書きこみ・変更・削除はしません。鍵は持ち主の非公開リポジトリの暗号化された設定にだけ置き、データを売ったり人に渡したりしません。</p>
 </body></html>
